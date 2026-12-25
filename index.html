@@ -13,6 +13,7 @@
 :root{
   --polaroid-w: 280px;
   --text-color: #111111;
+  --print-text-color: #111111;
 }
 body{
   font-family:'Inter',sans-serif;
@@ -29,6 +30,7 @@ body{
 .dark-mode .day-header{color:#aaa;}
 
 .polaroid{
+  position:relative;
   background:#fff;
   padding:14px 14px 20px;
   width:var(--polaroid-w);
@@ -59,6 +61,7 @@ body{
   font-style:italic;
   margin-top:10px;
   line-height:1.1;
+  color:var(--text-color);
 }
 .days{
   display:grid;
@@ -75,10 +78,14 @@ body{
   font-size:9px;
   text-align:center;
   opacity:.65;
+  color:var(--text-color);
 }
 
+/* --- MARCAS DE CORTE (solo visibles en impresión) --- */
+.crop-mark{ display:none; }
+
 @page{
-  size:A4 portrait;
+  size:A4;
   margin:10mm;
 }
 
@@ -96,31 +103,63 @@ body{
   }
   #grid{
     display:grid!important;
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:8mm!important;
-    padding:0!important;
+    gap:9mm!important;
+    padding:2mm!important;
     width:100%!important;
   }
+  /* Modo Vertical: 2x2 (4 tarjetas por hoja) */
+  #grid.print-vertical{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  #grid.print-vertical .polaroid:nth-child(4n){
+    break-after:page;
+    page-break-after:always;
+  }
+  /* Modo Horizontal: 3x2 (6 tarjetas en tira apaisada) */
+  #grid.print-horizontal{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:6mm!important;
+  }
+  #grid.print-horizontal .polaroid:nth-child(6n){
+    break-after:page;
+    page-break-after:always;
+  }
+
   .polaroid{
     width:100%!important;
     max-width:none!important;
     margin:0!important;
     box-shadow:none!important;
-    border:1px solid #d4d4d8!important;
+    border:1px dashed #cbd5e1!important;
     background:#fff!important;
     color:#111!important;
     break-inside:avoid;
     page-break-inside:avoid;
   }
-  /* Evita que una tarjeta quede partida entre hojas */
-  .polaroid:nth-child(4n){
-    break-after:page;
-    page-break-after:always;
-  }
   .photo-area{
     aspect-ratio:1/1!important;
     min-height:0!important;
   }
+  .mes, .marca{
+    color:var(--print-text-color)!important;
+  }
+  .day{ color:#111!important; }
+  .day-header{ color:#444!important; }
+
+  .crop-mark{
+    display:block;
+    position:absolute;
+    width:4mm;
+    height:4mm;
+    border-color:#94a3b8;
+    border-style:solid;
+    border-width:0;
+    pointer-events:none;
+  }
+  .crop-tl{ top:-2mm; left:-2mm; border-top-width:0.6pt; border-left-width:0.6pt; }
+  .crop-tr{ top:-2mm; right:-2mm; border-top-width:0.6pt; border-right-width:0.6pt; }
+  .crop-bl{ bottom:-2mm; left:-2mm; border-bottom-width:0.6pt; border-left-width:0.6pt; }
+  .crop-br{ bottom:-2mm; right:-2mm; border-bottom-width:0.6pt; border-right-width:0.6pt; }
 }
 </style>
 </head>
@@ -145,11 +184,11 @@ body{
     <input id="year" type="number" value="2026" class="p-2 border rounded">
     <input id="size" type="range" min="200" max="420" value="280">
     <select id="orientation" class="p-2 border rounded">
-      <option value="vertical">Vertical (4/hoja)</option>
-      <option value="horizontal">Cuadrícula 2 col</option>
+      <option value="vertical">Vertical</option>
+      <option value="horizontal">Horizontal</option>
     </select>
     <input id="photos" type="file" accept="image/*" multiple class="text-xs">
-    <input id="textColor" type="color" value="#111111" class="h-9 w-full border rounded">
+    <input id="textColor" type="color" value="#111111" class="h-9 w-full border rounded" title="Color de texto (se ajusta automáticamente si es muy claro al imprimir)">
     <div class="flex gap-2 col-span-2 md:col-span-1">
       <button id="theme" type="button" class="bg-black text-white rounded p-2 flex-1">Oscuro</button>
       <button type="button" onclick="window.print()" class="bg-zinc-800 text-white rounded p-2 flex-1">📄 PDF</button>
@@ -164,6 +203,17 @@ const grid = document.getElementById('grid');
 const meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const fallbackPhoto = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=400";
 let fotos = Array(12).fill(fallbackPhoto);
+
+function getPrintSafeColor(hex){
+  const clean = (hex || "#111111").replace("#","");
+  if(clean.length !== 6) return "#111111";
+  const r = parseInt(clean.slice(0,2),16) / 255;
+  const g = parseInt(clean.slice(2,4),16) / 255;
+  const b = parseInt(clean.slice(4,6),16) / 255;
+  const toLinear = c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055)/1.055, 2.4);
+  const lum = 0.2126*toLinear(r) + 0.7152*toLinear(g) + 0.0722*toLinear(b);
+  return lum > 0.5 ? "#18181b" : hex;
+}
 
 function dias(y,m){
   const d = new Date(y,m,1).getDay();
@@ -205,24 +255,33 @@ function render(){
   const b = brand.value || "Studio Design";
   const w = Number(size.value) || 280;
   const color = textColor.value || "#111111";
+  const printColor = getPrintSafeColor(color);
+  const isHorizontal = orientation.value === "horizontal";
 
   document.documentElement.style.setProperty("--polaroid-w", w + "px");
-  grid.className = orientation.value === "horizontal"
-    ? "grid grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto gap-4 p-4"
-    : "flex flex-wrap justify-center gap-4 p-4";
+  document.documentElement.style.setProperty("--text-color", color);
+  document.documentElement.style.setProperty("--print-text-color", printColor);
+
+  grid.className = isHorizontal
+    ? "grid grid-cols-2 gap-4 p-4 print-horizontal"
+    : "flex flex-wrap justify-center gap-4 p-4 print-vertical";
 
   const frag = document.createDocumentFragment();
   meses.forEach((m,i)=>{
     const c = document.createElement('div');
     c.className = "polaroid";
     c.innerHTML = `
+      <span class="crop-mark crop-tl"></span>
+      <span class="crop-mark crop-tr"></span>
+      <span class="crop-mark crop-bl"></span>
+      <span class="crop-mark crop-br"></span>
       <div class="photo-area">
         <img src="${fotos[i]}" alt="${m}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackPhoto}'">
       </div>
-      <div class="mes" style="color:${color}">${m}</div>
+      <div class="mes">${m}</div>
       <div class="text-xs opacity-50">${y}</div>
       <div class="days">${dias(y,i)}</div>
-      <div class="marca" style="color:${color}">${b}</div>
+      <div class="marca">${b}</div>
     `;
     frag.appendChild(c);
   });
