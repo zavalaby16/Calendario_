@@ -256,6 +256,120 @@ const grid = document.getElementById('grid');
 const meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
 const fallbackPhoto = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=400";
 let fotos = Array(12).fill(fallbackPhoto);
+let originalCards = [];
+
+function preparePrint() {
+  // Guardamos las tarjetas originales para restaurarlas después.
+  originalCards = [...grid.querySelectorAll(".polaroid")];
+
+  if (!originalCards.length) return;
+
+  const isHorizontal = orientation.value === "horizontal";
+
+  // Área imprimible de A4 con márgenes de 10 mm.
+  const pageWidth = isHorizontal ? 277 : 190;
+  const pageHeight = isHorizontal ? 190 : 277;
+
+  const gap = 7;
+  const margin = 10;
+
+  // El tamaño del control está expresado en píxeles CSS.
+  // Sumamos el padding lateral original de la Polaroid.
+  let cardWidth = (Number(size.value) + 28) * 25.4 / 96;
+
+  // Medimos la proporción real de la tarjeta en pantalla.
+  const measured = originalCards[0].getBoundingClientRect();
+  const heightRatio = measured.height / measured.width;
+
+  let cardHeight = cardWidth * heightRatio;
+
+  const usableWidth = pageWidth;
+  const usableHeight = pageHeight;
+
+  // Si una tarjeta supera el espacio imprimible,
+  // la reducimos proporcionalmente para que quepa.
+  const scale = Math.min(
+    1,
+    (usableWidth - margin * 2) / cardWidth,
+    (usableHeight - margin * 2) / cardHeight
+  );
+
+  cardWidth *= scale;
+  cardHeight *= scale;
+
+  // Calculamos columnas y filas según el tamaño elegido.
+  const columns = Math.max(
+    1,
+    Math.floor((usableWidth - margin * 2 + gap) / (cardWidth + gap))
+  );
+
+  const rows = Math.max(
+    1,
+    Math.floor((usableHeight - margin * 2 + gap) / (cardHeight + gap))
+  );
+
+  const cardsPerPage = columns * rows;
+
+  // Configuramos el tamaño físico de la hoja.
+  let pageStyle = document.getElementById("dynamicPrintPage");
+
+  if (!pageStyle) {
+    pageStyle = document.createElement("style");
+    pageStyle.id = "dynamicPrintPage";
+    document.head.appendChild(pageStyle);
+  }
+
+  pageStyle.textContent = `
+    @page {
+      size: A4 ${isHorizontal ? "landscape" : "portrait"};
+      margin: 10mm;
+    }
+  `;
+
+  // Variables utilizadas por el CSS de impresión.
+  document.documentElement.style.setProperty(
+    "--print-page-width", `${pageWidth}mm`
+  );
+
+  document.documentElement.style.setProperty(
+    "--print-page-height", `${pageHeight}mm`
+  );
+
+  document.documentElement.style.setProperty(
+    "--print-card-width", `${cardWidth}mm`
+  );
+
+  document.documentElement.style.setProperty(
+    "--print-columns", columns
+  );
+
+  // Creamos las hojas y distribuimos los meses.
+  const pages = [];
+
+  for (let i = 0; i < originalCards.length; i += cardsPerPage) {
+    const page = document.createElement("div");
+    page.className = "print-page";
+
+    originalCards
+      .slice(i, i + cardsPerPage)
+      .forEach(card => page.appendChild(card));
+
+    pages.push(page);
+  }
+
+  grid.replaceChildren(...pages);
+}
+
+function restoreScreen() {
+  if (!originalCards.length) return;
+
+  // Devolvemos las 12 tarjetas a la vista normal.
+  grid.replaceChildren(...originalCards);
+  originalCards = [];
+}
+
+window.addEventListener("beforeprint", preparePrint);
+window.addEventListener("afterprint", restoreScreen);  
 
 function getPrintSafeColor(hex){
   const clean = (hex || "#111111").replace("#","");
