@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -10,106 +11,182 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,900;1,900&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
 
 <style>
-:root{
+:root {
   --polaroid-w: 280px;
   --text-color: #111111;
   --print-text-color: #111111;
 }
-body{
-  font-family:'Inter',sans-serif;
-  background:#f2f2f7;
-  color:#111;
-}
-.dark-mode{
-  background:#0a0a0a;
-  color:#f2f2f7;
-}
-.dark-mode .bg-white{background:#111!important;color:#f2f2f7;}
-.dark-mode input,.dark-mode select{background:#1a1a1a;color:white;border-color:#444;}
-.dark-mode .day{color:#f2f2f7;}
-.dark-mode .day-header{color:#aaa;}
 
-.polaroid{
-  position:relative;
-  background:#fff;
-  padding:14px 14px 20px;
-  width:var(--polaroid-w);
-  box-shadow:0 10px 30px rgba(0,0,0,.1);
-  border-radius:2px;
-}
-.dark-mode .polaroid{background:#1a1a1a;color:white;}
+/* =========================
+   TEMA CLARO
+========================= */
 
-.photo-area{
-  width:100%;
-  aspect-ratio:1/1;
-  background:#e5e5ea;
-  overflow:hidden;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.photo-area img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  display:block;
+* {
+  box-sizing: border-box;
 }
 
-.mes{
-  font-family:'Playfair Display',serif;
-  font-size:24px;
-  font-style:italic;
-  margin-top:10px;
-  line-height:1.1;
-  color:var(--text-color);
-}
-.days{
-  display:grid;
-  grid-template-columns:repeat(7,1fr);
-  gap:2px;
-  margin-top:8px;
-  font-size:10px;
-  text-align:center;
-}
-.day-header{opacity:.55;font-weight:700}
-.day{font-weight:600}
-.marca{
-  margin-top:10px;
-  font-size:9px;
-  text-align:center;
-  opacity:.65;
-  color:var(--text-color);
+body {
+  font-family: 'Inter', sans-serif;
+  background: #f2f2f7 !important;
+  color: #111111;
+  transition: background .2s ease, color .2s ease;
 }
 
-/* --- MARCAS DE CORTE (solo visibles en impresión) --- */
-.crop-mark{ display:none; }
-/* La orientación del papel se establece dinámicamente desde JavaScript */
-@page {
-  size: A4 portrait;
-  margin: 10mm;
+.controls-bar {
+  background: #ffffff !important;
+  color: #111111 !important;
 }
 
-/* Las páginas de impresión no aparecen en la vista normal */
+.controls-bar input:not([type="color"]):not([type="range"]),
+.controls-bar select {
+  background: #ffffff !important;
+  color: #111111 !important;
+  border-color: #d1d5db !important;
+}
+
+.controls-bar input[type="range"] {
+  accent-color: #111111;
+}
+
+.controls-bar label {
+  color: #111111 !important;
+}
+
+.polaroid {
+  position: relative;
+  background: #ffffff !important;
+  color: #111111 !important;
+  padding: 14px 14px 20px;
+  width: var(--polaroid-w);
+  box-shadow: 0 10px 30px rgba(0,0,0,.1);
+  border-radius: 2px;
+}
+
+/* =========================
+   TEMA OSCURO
+========================= */
+
+body.dark-mode {
+  background: #0a0a0a !important;
+  color: #f2f2f7 !important;
+}
+
+.dark-mode .controls-bar {
+  background: #111111 !important;
+  color: #f2f2f7 !important;
+}
+
+.dark-mode .controls-bar input:not([type="color"]):not([type="range"]),
+.dark-mode .controls-bar select {
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+  border-color: #444444 !important;
+}
+
+.dark-mode .controls-bar label {
+  color: #f2f2f7 !important;
+}
+
+.dark-mode .controls-bar input[type="range"] {
+  accent-color: #f2f2f7;
+}
+
+.dark-mode .polaroid {
+  background: #1a1a1a !important;
+  color: #ffffff !important;
+}
+
+.dark-mode .day {
+  color: #f2f2f7;
+}
+
+.dark-mode .day-header {
+  color: #aaaaaa;
+}
+
+/* =========================
+   POLAROID
+========================= */
+
+.photo-area {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #e5e5ea;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-area img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.mes {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  font-style: italic;
+  margin-top: 10px;
+  line-height: 1.1;
+  color: var(--text-color);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+  margin-top: 8px;
+  font-size: 10px;
+  text-align: center;
+}
+
+.day-header {
+  opacity: .55;
+  font-weight: 700;
+}
+
+.day {
+  font-weight: 600;
+}
+
+.marca {
+  margin-top: 10px;
+  font-size: 9px;
+  text-align: center;
+  opacity: .65;
+  color: var(--text-color);
+}
+
+/* Marcas de corte */
+
+.crop-mark {
+  display: none;
+}
+
+/* Páginas de impresión ocultas en pantalla */
+
 .print-page {
   display: none;
 }
 
-/* La orientación del papel se establece dinámicamente desde JavaScript */
+/* =========================
+   IMPRESIÓN A4
+========================= */
+
 @page {
   size: A4 portrait;
   margin: 10mm;
-}
-
-/* Las páginas de impresión no aparecen en la vista normal */
-.print-page {
-  display: none;
 }
 
 @media print {
+
   html,
   body {
-    background: #fff !important;
-    color: #111 !important;
+    background: #ffffff !important;
+    color: #111111 !important;
     margin: 0 !important;
     padding: 0 !important;
     -webkit-print-color-adjust: exact;
@@ -130,18 +207,23 @@ body{
     margin: 0 !important;
   }
 
-  /* Cada contenedor representa una hoja A4 */
   .print-page {
     display: grid !important;
     width: var(--print-page-width) !important;
     height: var(--print-page-height) !important;
     box-sizing: border-box !important;
-    grid-template-columns: repeat(var(--print-columns), var(--print-card-width));
+
+    grid-template-columns:
+      repeat(var(--print-columns), var(--print-card-width));
+
     grid-auto-rows: max-content;
+
     justify-content: center;
     align-content: start;
+
     column-gap: 7mm;
     row-gap: 7mm;
+
     overflow: hidden;
     break-after: page;
     page-break-after: always;
@@ -157,12 +239,16 @@ body{
     width: var(--print-card-width) !important;
     max-width: none !important;
     margin: 0 !important;
+
     padding: 3.5mm 3.5mm 5mm !important;
+
     box-shadow: none !important;
     border: 1px dashed #cbd5e1 !important;
     border-radius: 0 !important;
-    background: #fff !important;
-    color: #111 !important;
+
+    background: #ffffff !important;
+    color: #111111 !important;
+
     break-inside: avoid;
     page-break-inside: avoid;
   }
@@ -179,11 +265,11 @@ body{
   }
 
   .day {
-    color: #111 !important;
+    color: #111111 !important;
   }
 
   .day-header {
-    color: #444 !important;
+    color: #444444 !important;
   }
 
   .crop-mark {
@@ -200,130 +286,214 @@ body{
   .crop-tl {
     top: -2mm;
     left: -2mm;
-    border-top-width: 0.6pt;
-    border-left-width: 0.6pt;
+    border-top-width: .6pt;
+    border-left-width: .6pt;
   }
 
   .crop-tr {
     top: -2mm;
     right: -2mm;
-    border-top-width: 0.6pt;
-    border-right-width: 0.6pt;
+    border-top-width: .6pt;
+    border-right-width: .6pt;
   }
 
   .crop-bl {
     bottom: -2mm;
     left: -2mm;
-    border-bottom-width: 0.6pt;
-    border-left-width: 0.6pt;
+    border-bottom-width: .6pt;
+    border-left-width: .6pt;
   }
 
   .crop-br {
     bottom: -2mm;
     right: -2mm;
-    border-bottom-width: 0.6pt;
-    border-right-width: 0.6pt;
+    border-bottom-width: .6pt;
+    border-right-width: .6pt;
   }
 }
 </style>
 </head>
+
 <body>
 
 <header class="text-center py-6">
   <h1 class="font-['Playfair_Display'] text-3xl italic font-black">
     Calendario Polaroid
   </h1>
+
   <p class="text-xs opacity-60 mt-1">
     Diseña tu calendario estilo polaroid
   </p>
 </header>
 
-<div id="installHint" class="text-center text-xs opacity-50 mb-4 hidden">
+<div id="installHint"
+     class="text-center text-xs opacity-50 mb-4 hidden">
   💡 Puedes agregar este calendario a tu pantalla de inicio para usarlo sin internet
 </div>
 
+<!-- CONTROLES -->
+
 <div class="controls-bar p-4 bg-white shadow sticky top-0 z-50">
+
   <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-7 gap-3 text-xs items-center">
-    <input id="brand" placeholder="Nombre del estudio" class="p-2 border rounded">
-    <input id="year" type="number" value="2026" class="p-2 border rounded">
-    <input id="size" type="range" min="200" max="420" value="280">
+
+    <input
+      id="brand"
+      placeholder="Nombre del estudio"
+      class="p-2 border rounded"
+    >
+
+    <input
+      id="year"
+      type="number"
+      value="2026"
+      class="p-2 border rounded"
+    >
+
+    <div class="flex flex-col gap-1">
+      <label for="size" class="font-semibold">
+        Tamaño: <span id="sizeValue">280</span> px
+      </label>
+
+      <input
+        id="size"
+        type="range"
+        min="200"
+        max="420"
+        value="280"
+      >
+    </div>
+
     <select id="orientation" class="p-2 border rounded">
       <option value="vertical">Vertical</option>
       <option value="horizontal">Horizontal</option>
     </select>
-    <input id="photos" type="file" accept="image/*" multiple class="text-xs">
-    <input id="textColor" type="color" value="#111111" class="h-9 w-full border rounded" title="Color de texto (se ajusta automáticamente si es muy claro al imprimir)">
+
+    <input
+      id="photos"
+      type="file"
+      accept="image/*"
+      multiple
+      class="text-xs"
+    >
+
+    <input
+      id="textColor"
+      type="color"
+      value="#111111"
+      class="h-9 w-full border rounded"
+      title="Color de texto"
+    >
+
     <div class="flex gap-2 col-span-2 md:col-span-1">
-      <button id="theme" type="button" class="bg-black text-white rounded p-2 flex-1">Oscuro</button>
-      <button type="button" onclick="window.print()" class="bg-zinc-800 text-white rounded p-2 flex-1">📄 PDF</button>
+
+      <button
+        id="theme"
+        type="button"
+        class="bg-black text-white rounded p-2 flex-1"
+      >
+        Oscuro
+      </button>
+
+      <button
+        id="pdf"
+        type="button"
+        class="bg-zinc-800 text-white rounded p-2 flex-1"
+      >
+        📄 PDF
+      </button>
+
     </div>
+
   </div>
 </div>
+
+<!-- CALENDARIO -->
 
 <div id="grid" class="flex flex-wrap justify-center gap-4 p-4"></div>
 
 <script>
-const grid = document.getElementById('grid');
-const meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
-const fallbackPhoto = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=400";
+
+/* =========================
+   REFERENCIAS
+========================= */
+
+const grid = document.getElementById("grid");
+const brand = document.getElementById("brand");
+const year = document.getElementById("year");
+const size = document.getElementById("size");
+const sizeValue = document.getElementById("sizeValue");
+const orientation = document.getElementById("orientation");
+const photos = document.getElementById("photos");
+const textColor = document.getElementById("textColor");
+const theme = document.getElementById("theme");
+const pdf = document.getElementById("pdf");
+
+const meses = [
+  "Enero", "Febrero", "Marzo", "Abril",
+  "Mayo", "Junio", "Julio", "Agosto",
+  "Septiembre", "Octubre", "Noviembre", "Diciembre"
+];
+
+const fallbackPhoto =
+  "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=400";
+
 let fotos = Array(12).fill(fallbackPhoto);
 let originalCards = [];
 
-let originalCards = [];
+/* =========================
+   IMPRESIÓN
+========================= */
 
 function preparePrint() {
-  // Guardamos las tarjetas originales para restaurarlas después.
+
   originalCards = [...grid.querySelectorAll(".polaroid")];
 
   if (!originalCards.length) return;
 
   const isHorizontal = orientation.value === "horizontal";
 
-  // Área imprimible de A4 con márgenes de 10 mm.
+  // Área de contenido A4 después de los márgenes de 10 mm.
   const pageWidth = isHorizontal ? 277 : 190;
   const pageHeight = isHorizontal ? 190 : 277;
 
   const gap = 7;
-  const margin = 10;
 
-  // El tamaño del control está expresado en píxeles CSS.
-  // Sumamos el padding lateral original de la Polaroid.
-  let cardWidth = (Number(size.value) + 28) * 25.4 / 96;
+  // Ancho de la tarjeta incluyendo su padding original.
+  let cardWidth =
+    (Number(size.value) + 28) * 25.4 / 96;
 
-  // Medimos la proporción real de la tarjeta en pantalla.
+  // Proporción de la tarjeta en pantalla.
   const measured = originalCards[0].getBoundingClientRect();
+
   const heightRatio = measured.height / measured.width;
 
   let cardHeight = cardWidth * heightRatio;
 
-  const usableWidth = pageWidth;
-  const usableHeight = pageHeight;
-
-  // Si una tarjeta supera el espacio imprimible,
-  // la reducimos proporcionalmente para que quepa.
+  // Ajustamos únicamente si la tarjeta no cabe en la hoja.
   const scale = Math.min(
     1,
-    (usableWidth - margin * 2) / cardWidth,
-    (usableHeight - margin * 2) / cardHeight
+    pageWidth / cardWidth,
+    pageHeight / cardHeight
   );
 
   cardWidth *= scale;
   cardHeight *= scale;
 
-  // Calculamos columnas y filas según el tamaño elegido.
+  // Calculamos columnas y filas dinámicamente.
   const columns = Math.max(
     1,
-    Math.floor((usableWidth - margin * 2 + gap) / (cardWidth + gap))
+    Math.floor((pageWidth + gap) / (cardWidth + gap))
   );
 
   const rows = Math.max(
     1,
-    Math.floor((usableHeight - margin * 2 + gap) / (cardHeight + gap))
+    Math.floor((pageHeight + gap) / (cardHeight + gap))
   );
 
   const cardsPerPage = columns * rows;
 
-  // Configuramos el tamaño físico de la hoja.
+  // Orientación dinámica del papel.
   let pageStyle = document.getElementById("dynamicPrintPage");
 
   if (!pageStyle) {
@@ -339,27 +509,32 @@ function preparePrint() {
     }
   `;
 
-  // Variables utilizadas por el CSS de impresión.
+  // Variables de impresión.
   document.documentElement.style.setProperty(
-    "--print-page-width", `${pageWidth}mm`
+    "--print-page-width",
+    `${pageWidth}mm`
   );
 
   document.documentElement.style.setProperty(
-    "--print-page-height", `${pageHeight}mm`
+    "--print-page-height",
+    `${pageHeight}mm`
   );
 
   document.documentElement.style.setProperty(
-    "--print-card-width", `${cardWidth}mm`
+    "--print-card-width",
+    `${cardWidth}mm`
   );
 
   document.documentElement.style.setProperty(
-    "--print-columns", columns
+    "--print-columns",
+    columns
   );
 
-  // Creamos las hojas y distribuimos los meses.
+  // Creamos las páginas.
   const pages = [];
 
   for (let i = 0; i < originalCards.length; i += cardsPerPage) {
+
     const page = document.createElement("div");
     page.className = "print-page";
 
@@ -374,245 +549,309 @@ function preparePrint() {
 }
 
 function restoreScreen() {
+
   if (!originalCards.length) return;
 
-  // Devolvemos las 12 tarjetas a la vista normal.
   grid.replaceChildren(...originalCards);
+
   originalCards = [];
 }
 
 window.addEventListener("beforeprint", preparePrint);
 window.addEventListener("afterprint", restoreScreen);
 
-function preparePrint() {
-  // Guardamos las tarjetas originales para restaurarlas después.
-  originalCards = [...grid.querySelectorAll(".polaroid")];
+pdf.addEventListener("click", () => {
+  window.print();
+});
 
-  if (!originalCards.length) return;
+/* =========================
+   COLOR SEGURO PARA IMPRESIÓN
+========================= */
 
-  const isHorizontal = orientation.value === "horizontal";
+function getPrintSafeColor(hex) {
 
-  // Área imprimible de A4 con márgenes de 10 mm.
-  const pageWidth = isHorizontal ? 277 : 190;
-  const pageHeight = isHorizontal ? 190 : 277;
+  const clean = (hex || "#111111").replace("#", "");
 
-  const gap = 7;
-  const margin = 10;
+  if (clean.length !== 6) return "#111111";
 
-  // El tamaño del control está expresado en píxeles CSS.
-  // Sumamos el padding lateral original de la Polaroid.
-  let cardWidth = (Number(size.value) + 28) * 25.4 / 96;
+  const r = parseInt(clean.slice(0, 2), 16) / 255;
+  const g = parseInt(clean.slice(2, 4), 16) / 255;
+  const b = parseInt(clean.slice(4, 6), 16) / 255;
 
-  // Medimos la proporción real de la tarjeta en pantalla.
-  const measured = originalCards[0].getBoundingClientRect();
-  const heightRatio = measured.height / measured.width;
+  const toLinear = c =>
+    c <= 0.03928
+      ? c / 12.92
+      : Math.pow((c + 0.055) / 1.055, 2.4);
 
-  let cardHeight = cardWidth * heightRatio;
+  const lum =
+    0.2126 * toLinear(r) +
+    0.7152 * toLinear(g) +
+    0.0722 * toLinear(b);
 
-  const usableWidth = pageWidth;
-  const usableHeight = pageHeight;
-
-  // Si una tarjeta supera el espacio imprimible,
-  // la reducimos proporcionalmente para que quepa.
-  const scale = Math.min(
-    1,
-    (usableWidth - margin * 2) / cardWidth,
-    (usableHeight - margin * 2) / cardHeight
-  );
-
-  cardWidth *= scale;
-  cardHeight *= scale;
-
-  // Calculamos columnas y filas según el tamaño elegido.
-  const columns = Math.max(
-    1,
-    Math.floor((usableWidth - margin * 2 + gap) / (cardWidth + gap))
-  );
-
-  const rows = Math.max(
-    1,
-    Math.floor((usableHeight - margin * 2 + gap) / (cardHeight + gap))
-  );
-
-  const cardsPerPage = columns * rows;
-
-  // Configuramos el tamaño físico de la hoja.
-  let pageStyle = document.getElementById("dynamicPrintPage");
-
-  if (!pageStyle) {
-    pageStyle = document.createElement("style");
-    pageStyle.id = "dynamicPrintPage";
-    document.head.appendChild(pageStyle);
-  }
-
-  pageStyle.textContent = `
-    @page {
-      size: A4 ${isHorizontal ? "landscape" : "portrait"};
-      margin: 10mm;
-    }
-  `;
-
-  // Variables utilizadas por el CSS de impresión.
-  document.documentElement.style.setProperty(
-    "--print-page-width", `${pageWidth}mm`
-  );
-
-  document.documentElement.style.setProperty(
-    "--print-page-height", `${pageHeight}mm`
-  );
-
-  document.documentElement.style.setProperty(
-    "--print-card-width", `${cardWidth}mm`
-  );
-
-  document.documentElement.style.setProperty(
-    "--print-columns", columns
-  );
-
-  // Creamos las hojas y distribuimos los meses.
-  const pages = [];
-
-  for (let i = 0; i < originalCards.length; i += cardsPerPage) {
-    const page = document.createElement("div");
-    page.className = "print-page";
-
-    originalCards
-      .slice(i, i + cardsPerPage)
-      .forEach(card => page.appendChild(card));
-
-    pages.push(page);
-  }
-
-  grid.replaceChildren(...pages);
-}
-
-function restoreScreen() {
-  if (!originalCards.length) return;
-
-  // Devolvemos las 12 tarjetas a la vista normal.
-  grid.replaceChildren(...originalCards);
-  originalCards = [];
-}
-
-window.addEventListener("beforeprint", preparePrint);
-window.addEventListener("afterprint", restoreScreen);  
-
-function getPrintSafeColor(hex){
-  const clean = (hex || "#111111").replace("#","");
-  if(clean.length !== 6) return "#111111";
-  const r = parseInt(clean.slice(0,2),16) / 255;
-  const g = parseInt(clean.slice(2,4),16) / 255;
-  const b = parseInt(clean.slice(4,6),16) / 255;
-  const toLinear = c => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055)/1.055, 2.4);
-  const lum = 0.2126*toLinear(r) + 0.7152*toLinear(g) + 0.0722*toLinear(b);
   return lum > 0.5 ? "#18181b" : hex;
 }
 
-function dias(y,m){
-  const d = new Date(y,m,1).getDay();
-  const start = d===0 ? 6 : d-1;
-  const total = new Date(y,m+1,0).getDate();
-  let h = ["L","M","X","J","V","S","D"].map(x=>`<div class="day-header">${x}</div>`).join("");
-  for(let i=0;i<start;i++) h += "<div></div>";
-  for(let i=1;i<=total;i++) h += `<div class="day">${i}</div>`;
+/* =========================
+   GENERAR DÍAS
+========================= */
+
+function dias(y, m) {
+
+  const d = new Date(y, m, 1).getDay();
+
+  const start = d === 0 ? 6 : d - 1;
+
+  const total = new Date(y, m + 1, 0).getDate();
+
+  let h = ["L", "M", "X", "J", "V", "S", "D"]
+    .map(x => `<div class="day-header">${x}</div>`)
+    .join("");
+
+  for (let i = 0; i < start; i++) {
+    h += "<div></div>";
+  }
+
+  for (let i = 1; i <= total; i++) {
+    h += `<div class="day">${i}</div>`;
+  }
+
   return h;
 }
 
-function saveState(){
+/* =========================
+   GUARDAR CONFIGURACIÓN
+========================= */
+
+function saveState() {
+
   localStorage.setItem("polaroidSettings", JSON.stringify({
+
     brand: brand.value,
     year: year.value,
     size: size.value,
     orientation: orientation.value,
     color: textColor.value,
+
     dark: document.body.classList.contains("dark-mode")
+
   }));
 }
 
-function loadState(){
+/* =========================
+   CARGAR CONFIGURACIÓN
+========================= */
+
+function loadState() {
+
   const raw = localStorage.getItem("polaroidSettings");
-  if(!raw) return;
-  try{
+
+  if (!raw) return;
+
+  try {
+
     const s = JSON.parse(raw);
+
     brand.value = s.brand || "";
+
     year.value = s.year || new Date().getFullYear();
+
     size.value = s.size || 280;
+
     orientation.value = s.orientation || "vertical";
+
     textColor.value = s.color || "#111111";
-    document.body.classList.toggle("dark-mode", Boolean(s.dark));
-  }catch(_){}
+
+    document.body.classList.toggle(
+      "dark-mode",
+      Boolean(s.dark)
+    );
+
+  } catch (_) {}
+
 }
 
-function render(){
+/* =========================
+   RENDERIZAR CALENDARIO
+========================= */
+
+function render() {
+
   const y = Number(year.value) || new Date().getFullYear();
+
   const b = brand.value || "Studio Design";
+
   const w = Number(size.value) || 280;
+
   const color = textColor.value || "#111111";
+
   const printColor = getPrintSafeColor(color);
+
   const isHorizontal = orientation.value === "horizontal";
 
-  document.documentElement.style.setProperty("--polaroid-w", w + "px");
-  document.documentElement.style.setProperty("--text-color", color);
-  document.documentElement.style.setProperty("--print-text-color", printColor);
+  document.documentElement.style.setProperty(
+    "--polaroid-w",
+    w + "px"
+  );
+
+  document.documentElement.style.setProperty(
+    "--text-color",
+    color
+  );
+
+  document.documentElement.style.setProperty(
+    "--print-text-color",
+    printColor
+  );
 
   grid.className = isHorizontal
     ? "grid grid-cols-2 gap-4 p-4 print-horizontal"
     : "flex flex-wrap justify-center gap-4 p-4 print-vertical";
 
   const frag = document.createDocumentFragment();
-  meses.forEach((m,i)=>{
-    const c = document.createElement('div');
+
+  meses.forEach((m, i) => {
+
+    const c = document.createElement("div");
+
     c.className = "polaroid";
+
     c.innerHTML = `
       <span class="crop-mark crop-tl"></span>
       <span class="crop-mark crop-tr"></span>
       <span class="crop-mark crop-bl"></span>
       <span class="crop-mark crop-br"></span>
+
       <div class="photo-area">
-        <img src="${fotos[i]}" alt="${m}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackPhoto}'">
+        <img
+          src="${fotos[i]}"
+          alt="${m}"
+          loading="lazy"
+          onerror="this.onerror=null;this.src='${fallbackPhoto}'"
+        >
       </div>
+
       <div class="mes">${m}</div>
+
       <div class="text-xs opacity-50">${y}</div>
-      <div class="days">${dias(y,i)}</div>
+
+      <div class="days">
+        ${dias(y, i)}
+      </div>
+
       <div class="marca">${b}</div>
     `;
+
     frag.appendChild(c);
+
   });
+
   grid.replaceChildren(frag);
 }
 
+/* =========================
+   FOTOGRAFÍAS
+========================= */
+
 photos.onchange = async (e) => {
-  const files = [...e.target.files].slice(0,12);
-  if(!files.length) return;
-  await Promise.all(files.map((f,i)=>new Promise(res=>{
+
+  const files = [...e.target.files].slice(0, 12);
+
+  if (!files.length) return;
+
+  await Promise.all(files.map((f, i) => new Promise(res => {
+
     const r = new FileReader();
-    r.onload = ev => { fotos[i] = ev.target.result; res(); };
+
+    r.onload = ev => {
+      fotos[i] = ev.target.result;
+      res();
+    };
+
     r.onerror = res;
+
     r.readAsDataURL(f);
+
   })));
+
   render();
 };
+
+/* =========================
+   CAMBIO DE TEMA
+========================= */
 
 theme.onclick = () => {
+
   document.body.classList.toggle("dark-mode");
+
+  const isDark = document.body.classList.contains("dark-mode");
+
+  theme.textContent = isDark ? "Claro" : "Oscuro";
+
   saveState();
-  render();
 };
 
-document.querySelectorAll("#brand,#year,#size,#orientation,#textColor").forEach(el=>{
-  el.addEventListener("input", ()=>{ saveState(); render(); });
+/* =========================
+   EVENTOS DE CONTROLES
+========================= */
+
+document.querySelectorAll(
+  "#brand, #year, #size, #orientation, #textColor"
+).forEach(el => {
+
+  el.addEventListener("input", () => {
+
+    if (el === size) {
+      sizeValue.textContent = size.value;
+    }
+
+    saveState();
+    render();
+
+  });
+
 });
+
+/* =========================
+   INICIALIZACIÓN
+========================= */
 
 loadState();
+
+sizeValue.textContent = size.value;
+
+theme.textContent = document.body.classList.contains("dark-mode")
+  ? "Claro"
+  : "Oscuro";
+
 render();
 
-if("serviceWorker" in navigator){
-  window.addEventListener("load", ()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+/* =========================
+   PWA
+========================= */
+
+if ("serviceWorker" in navigator) {
+
+  window.addEventListener("load", () => {
+
+    navigator.serviceWorker
+      .register("./sw.js")
+      .catch(() => {});
+
+  });
+
 }
-window.addEventListener("beforeinstallprompt", (e)=>{
+
+window.addEventListener("beforeinstallprompt", (e) => {
+
   e.preventDefault();
-  document.getElementById("installHint")?.classList.remove("hidden");
+
+  document
+    .getElementById("installHint")
+    ?.classList.remove("hidden");
+
 });
+
 </script>
 </body>
 </html>
