@@ -74,10 +74,28 @@ body{
     opacity:.6;
 }
 
+@page{size:A4;margin:10mm}
+
 @media print{
-    body{background:white!important;}
-    .polaroid{box-shadow:none!important;border:1px solid #ddd;}
-    input,select,button,header{display:none!important;}
+  body{background:white!important}
+  header,.sticky,#installHint{display:none!important}
+
+  #grid{
+    display:grid!important;
+    grid-template-columns:repeat(2,85mm);
+    justify-content:center;
+    gap:8mm 10mm;
+    padding:0!important;
+  }
+  .polaroid{
+    width:85mm!important;
+    margin:0!important;
+    box-shadow:none!important;
+    border:1px solid #ddd;
+    break-inside:avoid;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
 }
 </style>
 </head>
