@@ -83,83 +83,136 @@ body{
 
 /* --- MARCAS DE CORTE (solo visibles en impresión) --- */
 .crop-mark{ display:none; }
-
-@page{
-  size:A4;
-  margin:10mm;
+/* La orientación del papel se establece dinámicamente desde JavaScript */
+@page {
+  size: A4 portrait;
+  margin: 10mm;
 }
 
-@media print{
-  html,body{
-    background:#fff!important;
-    color:#111!important;
-    margin:0!important;
-    padding:0!important;
-    -webkit-print-color-adjust:exact;
-    print-color-adjust:exact;
-  }
-  header,.controls-bar,#installHint,.no-print{
-    display:none!important;
-  }
-  #grid{
-    display:grid!important;
-    gap:9mm!important;
-    padding:2mm!important;
-    width:100%!important;
-  }
-  /* Modo Vertical: 2x2 (4 tarjetas por hoja) */
-  #grid.print-vertical{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  }
-  #grid.print-vertical .polaroid:nth-child(4n){
-    break-after:page;
-    page-break-after:always;
-  }
-  /* Modo Horizontal: 3x2 (6 tarjetas en tira apaisada) */
-  #grid.print-horizontal{
-    grid-template-columns:repeat(3,minmax(0,1fr))!important;
-    gap:6mm!important;
-  }
-  #grid.print-horizontal .polaroid:nth-child(6n){
-    break-after:page;
-    page-break-after:always;
+/* Las páginas de impresión no aparecen en la vista normal */
+.print-page {
+  display: none;
+}
+
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 
-  .polaroid{
-    width:100%!important;
-    max-width:none!important;
-    margin:0!important;
-    box-shadow:none!important;
-    border:1px dashed #cbd5e1!important;
-    background:#fff!important;
-    color:#111!important;
-    break-inside:avoid;
-    page-break-inside:avoid;
+  header,
+  .controls-bar,
+  #installHint,
+  .no-print {
+    display: none !important;
   }
-  .photo-area{
-    aspect-ratio:1/1!important;
-    min-height:0!important;
-  }
-  .mes, .marca{
-    color:var(--print-text-color)!important;
-  }
-  .day{ color:#111!important; }
-  .day-header{ color:#444!important; }
 
-  .crop-mark{
-    display:block;
-    position:absolute;
-    width:4mm;
-    height:4mm;
-    border-color:#94a3b8;
-    border-style:solid;
-    border-width:0;
-    pointer-events:none;
+  #grid {
+    display: block !important;
+    width: auto !important;
+    padding: 0 !important;
+    margin: 0 !important;
   }
-  .crop-tl{ top:-2mm; left:-2mm; border-top-width:0.6pt; border-left-width:0.6pt; }
-  .crop-tr{ top:-2mm; right:-2mm; border-top-width:0.6pt; border-right-width:0.6pt; }
-  .crop-bl{ bottom:-2mm; left:-2mm; border-bottom-width:0.6pt; border-left-width:0.6pt; }
-  .crop-br{ bottom:-2mm; right:-2mm; border-bottom-width:0.6pt; border-right-width:0.6pt; }
+
+  /* Cada contenedor representa una hoja A4 */
+  .print-page {
+    display: grid !important;
+    width: var(--print-page-width) !important;
+    height: var(--print-page-height) !important;
+    box-sizing: border-box !important;
+    grid-template-columns: repeat(var(--print-columns), var(--print-card-width));
+    grid-auto-rows: max-content;
+    justify-content: center;
+    align-content: start;
+    column-gap: 7mm;
+    row-gap: 7mm;
+    overflow: hidden;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  .polaroid {
+    box-sizing: border-box !important;
+    width: var(--print-card-width) !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 3.5mm 3.5mm 5mm !important;
+    box-shadow: none !important;
+    border: 1px dashed #cbd5e1 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    color: #111 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .photo-area {
+    width: 100% !important;
+    aspect-ratio: 1 / 1 !important;
+    min-height: 0 !important;
+  }
+
+  .mes,
+  .marca {
+    color: var(--print-text-color) !important;
+  }
+
+  .day {
+    color: #111 !important;
+  }
+
+  .day-header {
+    color: #444 !important;
+  }
+
+  .crop-mark {
+    display: block;
+    position: absolute;
+    width: 4mm;
+    height: 4mm;
+    border-color: #94a3b8;
+    border-style: solid;
+    border-width: 0;
+    pointer-events: none;
+  }
+
+  .crop-tl {
+    top: -2mm;
+    left: -2mm;
+    border-top-width: 0.6pt;
+    border-left-width: 0.6pt;
+  }
+
+  .crop-tr {
+    top: -2mm;
+    right: -2mm;
+    border-top-width: 0.6pt;
+    border-right-width: 0.6pt;
+  }
+
+  .crop-bl {
+    bottom: -2mm;
+    left: -2mm;
+    border-bottom-width: 0.6pt;
+    border-left-width: 0.6pt;
+  }
+
+  .crop-br {
+    bottom: -2mm;
+    right: -2mm;
+    border-bottom-width: 0.6pt;
+    border-right-width: 0.6pt;
+  }
 }
 </style>
 </head>
