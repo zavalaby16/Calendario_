@@ -13,7 +13,6 @@
 :root{
   --polaroid-w: 280px;
   --text-color: #111111;
-  --print-text-color: #111111;
 }
 body{
   font-family:'Inter',sans-serif;
@@ -30,7 +29,6 @@ body{
 .dark-mode .day-header{color:#aaa;}
 
 .polaroid{
-  position:relative;
   background:#fff;
   padding:14px 14px 20px;
   width:var(--polaroid-w);
@@ -61,7 +59,6 @@ body{
   font-style:italic;
   margin-top:10px;
   line-height:1.1;
-  color:var(--text-color);
 }
 .days{
   display:grid;
@@ -78,11 +75,7 @@ body{
   font-size:9px;
   text-align:center;
   opacity:.65;
-  color:var(--text-color);
 }
-
-/* --- MARCAS DE CORTE (solo visibles en impresión) --- */
-.crop-mark{ display:none; }
 
 @page{
   size:A4 portrait;
@@ -104,8 +97,8 @@ body{
   #grid{
     display:grid!important;
     grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:10mm!important;
-    padding:2mm!important;
+    gap:8mm!important;
+    padding:0!important;
     width:100%!important;
   }
   .polaroid{
@@ -113,12 +106,13 @@ body{
     max-width:none!important;
     margin:0!important;
     box-shadow:none!important;
-    border:1px dashed #cbd5e1!important;
+    border:1px solid #d4d4d8!important;
     background:#fff!important;
     color:#111!important;
     break-inside:avoid;
     page-break-inside:avoid;
   }
+  /* Evita que una tarjeta quede partida entre hojas */
   .polaroid:nth-child(4n){
     break-after:page;
     page-break-after:always;
@@ -127,8 +121,146 @@ body{
     aspect-ratio:1/1!important;
     min-height:0!important;
   }
-  /* Aplica el color seguro con alto contraste para papel blanco */
-  .mes, .marca{
-    color:var(--print-text-color)!important;
-  }
-  .day
+}
+</style>
+</head>
+<body>
+
+<header class="text-center py-6">
+  <h1 class="font-['Playfair_Display'] text-3xl italic font-black">
+    Calendario Polaroid
+  </h1>
+  <p class="text-xs opacity-60 mt-1">
+    Diseña tu calendario estilo polaroid
+  </p>
+</header>
+
+<div id="installHint" class="text-center text-xs opacity-50 mb-4 hidden">
+  💡 Puedes agregar este calendario a tu pantalla de inicio para usarlo sin internet
+</div>
+
+<div class="controls-bar p-4 bg-white shadow sticky top-0 z-50">
+  <div class="max-w-5xl mx-auto grid grid-cols-2 md:grid-cols-7 gap-3 text-xs items-center">
+    <input id="brand" placeholder="Nombre del estudio" class="p-2 border rounded">
+    <input id="year" type="number" value="2026" class="p-2 border rounded">
+    <input id="size" type="range" min="200" max="420" value="280">
+    <select id="orientation" class="p-2 border rounded">
+      <option value="vertical">Vertical (4/hoja)</option>
+      <option value="horizontal">Cuadrícula 2 col</option>
+    </select>
+    <input id="photos" type="file" accept="image/*" multiple class="text-xs">
+    <input id="textColor" type="color" value="#111111" class="h-9 w-full border rounded">
+    <div class="flex gap-2 col-span-2 md:col-span-1">
+      <button id="theme" type="button" class="bg-black text-white rounded p-2 flex-1">Oscuro</button>
+      <button type="button" onclick="window.print()" class="bg-zinc-800 text-white rounded p-2 flex-1">📄 PDF</button>
+    </div>
+  </div>
+</div>
+
+<div id="grid" class="flex flex-wrap justify-center gap-4 p-4"></div>
+
+<script>
+const grid = document.getElementById('grid');
+const meses = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+const fallbackPhoto = "https://images.unsplash.com/photo-1506744038136-46273834b3fb?q=80&w=400";
+let fotos = Array(12).fill(fallbackPhoto);
+
+function dias(y,m){
+  const d = new Date(y,m,1).getDay();
+  const start = d===0 ? 6 : d-1;
+  const total = new Date(y,m+1,0).getDate();
+  let h = ["L","M","X","J","V","S","D"].map(x=>`<div class="day-header">${x}</div>`).join("");
+  for(let i=0;i<start;i++) h += "<div></div>";
+  for(let i=1;i<=total;i++) h += `<div class="day">${i}</div>`;
+  return h;
+}
+
+function saveState(){
+  localStorage.setItem("polaroidSettings", JSON.stringify({
+    brand: brand.value,
+    year: year.value,
+    size: size.value,
+    orientation: orientation.value,
+    color: textColor.value,
+    dark: document.body.classList.contains("dark-mode")
+  }));
+}
+
+function loadState(){
+  const raw = localStorage.getItem("polaroidSettings");
+  if(!raw) return;
+  try{
+    const s = JSON.parse(raw);
+    brand.value = s.brand || "";
+    year.value = s.year || new Date().getFullYear();
+    size.value = s.size || 280;
+    orientation.value = s.orientation || "vertical";
+    textColor.value = s.color || "#111111";
+    document.body.classList.toggle("dark-mode", Boolean(s.dark));
+  }catch(_){}
+}
+
+function render(){
+  const y = Number(year.value) || new Date().getFullYear();
+  const b = brand.value || "Studio Design";
+  const w = Number(size.value) || 280;
+  const color = textColor.value || "#111111";
+
+  document.documentElement.style.setProperty("--polaroid-w", w + "px");
+  grid.className = orientation.value === "horizontal"
+    ? "grid grid-cols-1 sm:grid-cols-2 max-w-4xl mx-auto gap-4 p-4"
+    : "flex flex-wrap justify-center gap-4 p-4";
+
+  const frag = document.createDocumentFragment();
+  meses.forEach((m,i)=>{
+    const c = document.createElement('div');
+    c.className = "polaroid";
+    c.innerHTML = `
+      <div class="photo-area">
+        <img src="${fotos[i]}" alt="${m}" loading="lazy" onerror="this.onerror=null;this.src='${fallbackPhoto}'">
+      </div>
+      <div class="mes" style="color:${color}">${m}</div>
+      <div class="text-xs opacity-50">${y}</div>
+      <div class="days">${dias(y,i)}</div>
+      <div class="marca" style="color:${color}">${b}</div>
+    `;
+    frag.appendChild(c);
+  });
+  grid.replaceChildren(frag);
+}
+
+photos.onchange = async (e) => {
+  const files = [...e.target.files].slice(0,12);
+  if(!files.length) return;
+  await Promise.all(files.map((f,i)=>new Promise(res=>{
+    const r = new FileReader();
+    r.onload = ev => { fotos[i] = ev.target.result; res(); };
+    r.onerror = res;
+    r.readAsDataURL(f);
+  })));
+  render();
+};
+
+theme.onclick = () => {
+  document.body.classList.toggle("dark-mode");
+  saveState();
+  render();
+};
+
+document.querySelectorAll("#brand,#year,#size,#orientation,#textColor").forEach(el=>{
+  el.addEventListener("input", ()=>{ saveState(); render(); });
+});
+
+loadState();
+render();
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+window.addEventListener("beforeinstallprompt", (e)=>{
+  e.preventDefault();
+  document.getElementById("installHint")?.classList.remove("hidden");
+});
+</script>
+</body>
+</html>
