@@ -108,7 +108,9 @@ body.dark-mode {
    POLAROID
 ========================= */
 
+
 .photo-area {
+  position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
   background: #e5e5ea;
@@ -116,6 +118,33 @@ body.dark-mode {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Botones para cambiar fotografías */
+.photo-actions {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  z-index: 2;
+}
+
+.photo-change {
+  background: rgba(255,255,255,.92);
+  color: #222;
+  border: 1px solid rgba(0,0,0,.12);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+
+.photo-input {
+  display: none !important;
 }
 
 .photo-area img {
