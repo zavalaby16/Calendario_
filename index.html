@@ -282,6 +282,22 @@ body.dark-mode {
     page-break-inside: avoid;
   }
 
+  /* Forzar tarjetas claras al imprimir,
+   incluso si la pantalla está en modo oscuro */
+
+.dark-mode .polaroid {
+  background: #ffffff !important;
+  color: #111111 !important;
+}
+
+.dark-mode .day {
+  color: #111111 !important;
+}
+
+.dark-mode .day-header {
+  color: #444444 !important;
+}
+
   .photo-area {
     width: 100% !important;
     aspect-ratio: 1 / 1 !important;
