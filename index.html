@@ -368,15 +368,7 @@ body.dark-mode {
       <option value="vertical">Vertical</option>
       <option value="horizontal">Horizontal</option>
     </select>
-
-    <input
-      id="photos"
-      type="file"
-      accept="image/*"
-      multiple
-      class="text-xs"
-    >
-
+    
     <input
       id="textColor"
       type="color"
@@ -424,7 +416,6 @@ const year = document.getElementById("year");
 const size = document.getElementById("size");
 const sizeValue = document.getElementById("sizeValue");
 const orientation = document.getElementById("orientation");
-const photos = document.getElementById("photos");
 const textColor = document.getElementById("textColor");
 const theme = document.getElementById("theme");
 const pdf = document.getElementById("pdf");
@@ -677,15 +668,10 @@ function loadState() {
 function render() {
 
   const y = Number(year.value) || new Date().getFullYear();
-
   const b = brand.value || "Studio Design";
-
   const w = Number(size.value) || 280;
-
   const color = textColor.value || "#111111";
-
   const printColor = getPrintSafeColor(color);
-
   const isHorizontal = orientation.value === "horizontal";
 
   document.documentElement.style.setProperty(
@@ -712,7 +698,6 @@ function render() {
   meses.forEach((m, i) => {
 
     const c = document.createElement("div");
-
     c.className = "polaroid";
 
     c.innerHTML = `
@@ -728,6 +713,21 @@ function render() {
           loading="lazy"
           onerror="this.onerror=null;this.src='${fallbackPhoto}'"
         >
+
+        <div class="photo-actions no-print">
+          <button
+            type="button"
+            class="photo-change"
+            data-photo-index="${i}">
+            📷 Cambiar foto
+          </button>
+
+          <input
+            type="file"
+            class="photo-input"
+            data-photo-index="${i}"
+            accept="image/*">
+        </div>
       </div>
 
       <div class="mes">${m}</div>
@@ -747,34 +747,54 @@ function render() {
 
   grid.replaceChildren(frag);
 }
-
-/* =========================
-   FOTOGRAFÍAS
+  /* =========================
+   CAMBIAR FOTOGRAFÍA INDIVIDUAL
 ========================= */
 
-photos.onchange = async (e) => {
+grid.addEventListener("click", (e) => {
 
-  const files = [...e.target.files].slice(0, 12);
+  const button = e.target.closest(".photo-change");
 
-  if (!files.length) return;
+  if (!button) return;
 
-  await Promise.all(files.map((f, i) => new Promise(res => {
+  const index = Number(button.dataset.photoIndex);
 
-    const r = new FileReader();
+  const input = grid.querySelector(
+    `.photo-input[data-photo-index="${index}"]`
+  );
 
-    r.onload = ev => {
-      fotos[i] = ev.target.result;
-      res();
-    };
+  if (input) input.click();
 
-    r.onerror = res;
+});
 
-    r.readAsDataURL(f);
+grid.addEventListener("change", (e) => {
 
-  })));
+  const input = e.target.closest(".photo-input");
 
-  render();
-};
+  if (!input || !input.files.length) return;
+
+  const index = Number(input.dataset.photoIndex);
+  const file = input.files[0];
+
+  if (!file.type.startsWith("image/")) {
+    alert("Selecciona una imagen válida.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = (event) => {
+    fotos[index] = event.target.result;
+    render();
+  };
+
+  reader.onerror = () => {
+    alert("No se pudo cargar la fotografía.");
+  };
+
+  reader.readAsDataURL(file);
+
+});
 
 /* =========================
    CAMBIO DE TEMA
